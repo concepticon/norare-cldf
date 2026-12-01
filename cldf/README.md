@@ -13,7 +13,7 @@ property | value
 [dc:identifier](http://purl.org/dc/terms/identifier) | https://norare.clld.org
 [dc:license](http://purl.org/dc/terms/license) | https://creativecommons.org/licenses/by/4.0/
 [dcat:accessURL](http://www.w3.org/ns/dcat#accessURL) | https://github.com/concepticon/norare-cldf
-[prov:wasDerivedFrom](http://www.w3.org/ns/prov#wasDerivedFrom) | <ol><li><a href="https://github.com/concepticon/norare-cldf/tree/v1.0.0">concepticon/norare-cldf v1.0.0</a></li><li><a href="https://github.com/glottolog/glottolog/tree/v5.1">Glottolog v5.1</a></li><li><a href="https://github.com/concepticon/norare-data/tree/v1.1">concepticon/norare-data v1.1</a></li><li><a href="https://github.com/concepticon/concepticon-data/tree/v3.4.0">concepticon/concepticon-data v3.4.0</a></li></ol>
+[prov:wasDerivedFrom](http://www.w3.org/ns/prov#wasDerivedFrom) | <ol><li><a href="https://github.com/concepticon/norare-cldf/tree/v1.1">concepticon/norare-cldf  v1.1</a></li><li><a href="https://github.com/glottolog/glottolog/tree/v5.4">Glottolog  v5.4</a></li><li><a href="https://github.com/concepticon/norare-data/tree/v2.0">concepticon/norare-data  v2.0</a></li><li><a href="https://github.com/concepticon/concepticon-data/tree/v3.5.0">concepticon/concepticon-data  v3.5.0</a></li></ol>
 [prov:wasGeneratedBy](http://www.w3.org/ns/prov#wasGeneratedBy) | <ol><li><strong>python</strong>: 3.12.3</li><li><strong>python-packages</strong>: <a href="./requirements.txt">requirements.txt</a></li></ol>
 [rdf:ID](http://www.w3.org/1999/02/22-rdf-syntax-ns#ID) | norare
 [rdf:type](http://www.w3.org/1999/02/22-rdf-syntax-ns#type) | http://www.w3.org/ns/dcat#Distribution
@@ -26,7 +26,7 @@ Words in individual languages to which NoRaRe variables assign norms, ratings or
 property | value
  --- | ---
 [dc:conformsTo](http://purl.org/dc/terms/conformsTo) | [CLDF FormTable](http://cldf.clld.org/v1.0/terms.rdf#FormTable)
-[dc:extent](http://purl.org/dc/terms/extent) | 142527
+[dc:extent](http://purl.org/dc/terms/extent) | 205507
 
 
 ### Columns
@@ -49,7 +49,7 @@ This table lists the Concepticon conceptsets to which the meaning of words, stud
 property | value
  --- | ---
 [dc:conformsTo](http://purl.org/dc/terms/conformsTo) | [CLDF ParameterTable](http://cldf.clld.org/v1.0/terms.rdf#ParameterTable)
-[dc:extent](http://purl.org/dc/terms/extent) | 3634
+[dc:extent](http://purl.org/dc/terms/extent) | 3835
 
 
 ### Columns
@@ -72,7 +72,7 @@ Datasets in NoRaRe are published studies from which NoRaRe variables were extrac
 property | value
  --- | ---
 [dc:conformsTo](http://purl.org/dc/terms/conformsTo) | [CLDF ContributionTable](http://cldf.clld.org/v1.0/terms.rdf#ContributionTable)
-[dc:extent](http://purl.org/dc/terms/extent) | 126
+[dc:extent](http://purl.org/dc/terms/extent) | 190
 
 
 ### Columns
@@ -96,7 +96,7 @@ Languages the words of which were investigated in NoRaRe datasets.
 property | value
  --- | ---
 [dc:conformsTo](http://purl.org/dc/terms/conformsTo) | [CLDF LanguageTable](http://cldf.clld.org/v1.0/terms.rdf#LanguageTable)
-[dc:extent](http://purl.org/dc/terms/extent) | 39
+[dc:extent](http://purl.org/dc/terms/extent) | 57
 
 
 ### Columns
@@ -117,7 +117,7 @@ NoRaRe variables, i.e. norms, ratings or relations pertaining to a word in a lan
 
 property | value
  --- | ---
-[dc:extent](http://purl.org/dc/terms/extent) | 863
+[dc:extent](http://purl.org/dc/terms/extent) | 1346
 
 
 ### Columns
@@ -133,17 +133,17 @@ Name/Property | Datatype | Description
 [Source](http://cldf.clld.org/v1.0/terms.rdf#source) | list of `string` (separated by `;`) | References [sources.bib::BibTeX-key](./sources.bib)
 `Category` | `string`<br>Valid choices:<br> `norms` `ratings` `relations` | Variables are categorized as either `norms`, `ratings` or `relations`
 `Type` | `string`<br>Valid choices:<br> `cardinality` `linguistic` `logarithmic` `magnitude` `mean` `normalized` `numeric` `object` `ordinality` `percentage` `semantic` `standardized` `sum` `tokens` | Coarse datatype description for the variable
-`Method` | `string`<br>Valid choices:<br> `concept lists` `corpus` `dictionaries` `meta` `other` `user` `users` | Keyword describing how values for the variable were determind
+`Method` | `string`<br>Valid choices:<br> `brain` `concept lists` `corpus` `dictionaries` `LLM` `meta` `other` `users` | Keyword describing how values for the variable were determind
 `Result` | `string` | Keyword describing what a variable measures
 `Datatype` | `json` | CSVW Datatype description of the values for this variable.
 
-## <a name="table-norarecsv"></a>Table [norare.csv](./norare.csv.zip)
+## <a name="table-norarecsv"></a>Table [norare.csv.zip](./norare.csv.zip)
 
 A norm, rating or relation assigned to a word as measurement of a variable in a dataset aggregated by NoRaRe.
 
 property | value
  --- | ---
-[dc:extent](http://purl.org/dc/terms/extent) | 677593
+[dc:extent](http://purl.org/dc/terms/extent) | 935014
 
 
 ### Columns
@@ -154,4 +154,3 @@ Name/Property | Datatype | Description
 [Unit_ID](http://cldf.clld.org/v1.0/terms.rdf#formReference) | `string` | References [glosses.csv::ID](#table-glossescsv)
 `Variable_ID` | `string` | References [variables.csv::ID](#table-variablescsv)
 `Value` | `string` | A measurement of a variable for a particular word, typed according to the 'Datatype' column of the associated variable.
-

@@ -7,7 +7,7 @@ from csvw import TableGroup
 from pycldf import Source
 from cldfbench import Dataset as BaseDataset, CLDFSpec
 from pyconcepticon import Concepticon
-from pybtex.database import parse_string
+from simplepybtex.database import parse_string
 from clldutils.markup import iter_markdown_tables, iter_markdown_sections
 from clldutils.markup import MarkdownLink
 
@@ -36,6 +36,10 @@ def glosses_by_language(
                         if v:
                             res[int(c.concepticon_id)][k].add(v.lower())
     return res
+
+
+def split(s):
+    return [ss.strip() for ss in s.split(';') if ss.strip()]
 
 
 class Dataset(BaseDataset):
@@ -151,7 +155,7 @@ Information on how to use the data is available at [doc](doc/).
             {
                 "name": "Method",
                 "dc:description": "Keyword describing how values for the variable were determind",
-                "datatype": {"base": "string", "format": "concept lists|corpus|dictionaries|meta|other|user|users"}},
+                "datatype": {"base": "string", "format": "brain|concept lists|corpus|dictionaries|LLM|meta|other|users"}},
             {
                 "name": "Result",
                 "dc:description": "Keyword describing what a variable measures"},
@@ -263,6 +267,13 @@ Information on how to use the data is available at [doc](doc/).
                 return ml.label
             return ml
 
+        args.writer.objects['LanguageTable'].append(dict(
+            ID='global',
+            Name='Global',
+            Description='A pseudo-language to mark variables pertaining to large, often diverse samples of languages.',
+        ))
+        langs.add('global')
+
         varids = set()
         for row in self.raw_dir.joinpath('norare-data').read_csv(
                 'norare.tsv', delimiter='\t', dicts=True):
@@ -284,31 +295,38 @@ Information on how to use the data is available at [doc](doc/).
                     URL=dsmd['URL'],
                     Alias=dsmd['ALIAS'],
                 ))
-            column = tgs[dsid].tables[0].tableSchema.columndict[row['NAME']]
+            colname = row['NAME']
+            if colname.endswith('_a') or colname.endswith('_b'):
+                colname = '_'.join(colname.split('_')[:-1])
+            column = tgs[dsid].tables[0].tableSchema.columndict[colname]
 
-            lg = row['LANGUAGE']
-            lg = pycountry.languages.get(**{'alpha_2' if len(lg) == 2 else 'alpha_3': lg})
-            lgname = {
-                'Modern Greek (1453-)': 'GREEK',
-                'Scottish Gaelic': 'GAELIC',
-                'Malay (macrolanguage)': 'MALAY',
-                'Armenian': 'WESTERNARMENIAN',
-            }.get(lg.name, lg.name)
-            if dsid.startswith('Luniewska') and lgname == 'Arabic':
-                lgname = 'LEBANESEARABIC'
-            lgname = lgname.upper().replace(' ', '_')
+            lg, lgname = row['LANGUAGE'], None
+            if lg == 'global':
+                lgid = lg
+            else:
+                lg = pycountry.languages.get(**{'alpha_2' if len(lg) == 2 else 'alpha_3': lg})
+                lgname = {
+                    'Modern Greek (1453-)': 'GREEK',
+                    'Scottish Gaelic': 'GAELIC',
+                    'Malay (macrolanguage)': 'MALAY',
+                    'Armenian': 'WESTERNARMENIAN',
+                }.get(lg.name, lg.name)
+                if dsid.startswith('Luniewska') and lgname == 'Arabic':
+                    lgname = 'LEBANESEARABIC'
+                lgname = lgname.upper().replace(' ', '_')
 
-            gl = glbyiso[ISO_MAP.get(lg.alpha_3, lg.alpha_3)]
-            if gl.id not in langs:
-                args.writer.objects['LanguageTable'].append(dict(
-                    ID=lg.alpha_3,
-                    Name=lg.name,
-                    Description=lg.alpha_3,
-                    Latitude=gl.latitude,
-                    Longitude=gl.longitude,
-                    Glottocode=gl.id,
-                ))
-                langs.add(gl.id)
+                gl = glbyiso[ISO_MAP.get(lg.alpha_3, lg.alpha_3)]
+                if gl.id not in langs:
+                    args.writer.objects['LanguageTable'].append(dict(
+                        ID=lg.alpha_3,
+                        Name=lg.name,
+                        Description=lg.alpha_3,
+                        Latitude=gl.latitude,
+                        Longitude=gl.longitude,
+                        Glottocode=gl.id,
+                    ))
+                    langs.add(gl.id)
+                lgid = lg.alpha_3
 
             # Add a Unit-Parameter
             upid = '{}-{}'.format(dsid, row['NAME'])
@@ -322,7 +340,7 @@ Information on how to use the data is available at [doc](doc/).
             args.writer.objects['variables.csv'].append(dict(
                 ID=upid,
                 Dataset_ID=dsid,
-                Language_ID=lg.alpha_3,
+                Language_ID=lgid,
                 Note=MarkdownLink.replace(row['NOTE'], links),
                 Other=row['OTHER'],
                 Datatype=colspec,
@@ -330,13 +348,20 @@ Information on how to use the data is available at [doc](doc/).
                 Method=row['RATING'],
                 Type=row['STRUCTURE'].strip(),
                 Result=row['TYPE'],
-                Source=[row['SOURCE']] if row['SOURCE'] else [],
+                Source=split(row['SOURCE']) if row['SOURCE'] else [],
             ))
             if row['SOURCE']:
-                args.writer.cldf.sources.add(sources[row['SOURCE']])
+                for src in split(row['SOURCE']):
+                    args.writer.cldf.sources.add(sources[src])
+
+
+            if lgname:
+                lgname = lgname.replace('_(MACROLANGUAGE)', '')
+            if dsid == 'Ferre-2012-380':
+                lgname = 'GLOSS'
 
             for lineno, r in enumerate(tgs[dsid].tables[0], start=1):
-                if r[row['NAME']] is None:
+                if r[colname] is None:
                     continue
                 if not r['CONCEPTICON_ID'] or (r['CONCEPTICON_ID'] == '0'):
                     continue
@@ -357,13 +382,14 @@ Information on how to use the data is available at [doc](doc/).
                 # - dataset
                 # - language
                 # - concept (via line number)
-                uid = '{}-{}-{}'.format(dsid, gl.id, lineno)
-                # Three datasets are known to have missing forms.
-                assert dsid in ['Calude-2011-200', 'Gampe-2017-48', 'OmegaWiki'] or lgname in r
+                uid = '{}-{}-{}'.format(dsid, lgid, lineno)
+                # Some datasets are known to have missing forms.
+                assert (dsid in ['Calude-2011-200', 'Gampe-2017-48', 'OmegaWiki', 'Rubehn-2025-ConceptEmbeddings', 'Jiang-2026-Frequency', 'Auracher-2017-16']) or lg == 'global' or lgname in r, (dsid, lgname, r)
+
                 if uid not in units:
                     args.writer.objects['FormTable'].append(dict(
                         ID=uid,
-                        Language_ID=lg.alpha_3,
+                        Language_ID=lgid,
                         Parameter_ID=r['CONCEPTICON_ID'] or '0',
                         Dataset_ID=dsid,
                         Form=r.get(lgname) or '<NA>',
@@ -374,7 +400,7 @@ Information on how to use the data is available at [doc](doc/).
                     ID=uvid,
                     Unit_ID=uid,
                     Variable_ID=upid,
-                    Value=column.write(r[row['NAME']]),
+                    Value=column.write(r[colname]),
                 ))
         for p in args.writer.objects['ParameterTable']:
             p['count_datasets'] = len(count_datasets.get(p['ID'], []))

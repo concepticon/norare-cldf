@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=80.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cldfbench_norare"
+version = "2.0"
+description = "NoRaRe as cldfbench-curated CLDF dataset"
+license = "CC-BY-4.0"
+license-files = ["LICENSE"]
+dependencies = [
+    "clldutils",
+    "cldfbench",
+    "pycldf",
+    "wordcloud",
+]
+
+[project.urls]
+Homepage = "https://github.com/concepticon/norare-cldf"
+
+[project.entry-points."cldfbench.dataset"]
+norare = "cldfbench_norare:Dataset"
+
+[project.entry-points."cldfbench.commands"]
+norare = "norarecommands"
+
+[tool.setuptools]
+py-modules = ["cldfbench_norare"]
+zip-safe = false
+
+[project.optional-dependencies]
+test = [
+    "pytest-cldf",
+]
+correlation = [
+    "pandas",
+    "seaborn",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+
+[tool.pytest.ini_options]
+minversion = "5.0"
+testpaths = ["test.py"]
+addopts = ["--cldf-metadata=cldf/Wordlist-metadata.json"]

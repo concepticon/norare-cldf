@@ -92,9 +92,7 @@ CORRS = [
         'english_olfactory_mean',
     ]
 ]
-CORRS = [
-    ('{}-{}'.format(ds1, v1.upper()), '{}-{}'.format(ds2, v2.upper()))
-    for ds1, ds2, v1, v2 in CORRS]
+CORRS = [(f'{ds1}-{v1.upper()}', f'{ds2}-{v2.upper()}') for ds1, ds2, v1, v2 in CORRS]
 
 
 def register(parser):
